@@ -265,3 +265,72 @@ ul.words li { margin-bottom: .1rem; }
 
 /* "read my thoughts" line under each term on the courses page */
 .thoughts { margin: -.3rem 0 1.4rem; font-size: .95rem; }
+
+/* snoopy chases woodstock across the page when clicked */
+html { overflow-x: clip; }
+.beagle-wrap {
+  float: right; display: inline-block; line-height: 0;
+  position: relative; z-index: 2;               /* above the positioned list items beside it */
+  padding: 1.1rem 1.4rem 1rem 1.6rem;          /* generous hit area around the sprite */
+  margin: -.9rem -1.4rem -.4rem .2rem;          /* ...without moving it on the page */
+  cursor: var(--paw-cursor), pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.beagle-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.beagle-wrap .doodle--beagle { float: none; margin: 0; overflow: visible; display: block; }
+.beagle-wrap .hit { pointer-events: all; }
+.beagle-wrap [class^="snoopy"], .beagle-wrap [class^="woodstock"] { transform-box: fill-box; transform-origin: center bottom; }
+.beagle-wrap .snoopy__ear  { transform-origin: left top; }
+.beagle-wrap .snoopy__tail { transform-origin: left bottom; }
+.beagle-wrap .snoopy__foot { transform-origin: center bottom; }
+
+/* --d: distance to run (svg units), --amp: flight height, --dur: run length. Set by script.js per run. */
+.beagle-wrap { --d: 400px; --amp: 14px; --dur: 4.8s; }
+.is-chasing .woodstock      { animation: fly var(--dur) ease-in-out 1; }
+.is-chasing .woodstock__bob { animation: flap .16s steps(2, end) infinite alternate; }
+.is-chasing .snoopy         { animation: chase var(--dur) ease-in-out .3s 1; }
+.is-chasing .snoopy__ear    { animation: ear .3s steps(2, end) infinite alternate; }
+.is-chasing .snoopy__tail   { animation: wag .2s steps(2, end) infinite alternate; }
+.is-chasing .snoopy__foot   { animation: paddle .15s steps(2, end) infinite alternate; }
+
+/* woodstock: takes off, climbs, swoops, loops at the far edge, swoops back and lands */
+@keyframes fly {
+  0%   { transform: translate(0, 0) scaleX(1) rotate(0deg); }
+  5%   { transform: translate(calc(var(--d) * .03), -4px) scaleX(1) rotate(-20deg); }
+  16%  { transform: translate(calc(var(--d) * .24), calc(var(--amp) * -1.4)) scaleX(1) rotate(-10deg); }
+  28%  { transform: translate(calc(var(--d) * .48), calc(var(--amp) * -.5)) scaleX(1) rotate(14deg); }
+  38%  { transform: translate(calc(var(--d) * .78), calc(var(--amp) * -1.6)) scaleX(1) rotate(-12deg); }
+  44%  { transform: translate(var(--d), calc(var(--amp) * -1.2)) scaleX(1) rotate(0deg); }
+  50%  { transform: translate(var(--d), calc(var(--amp) * -1.2)) scaleX(1) rotate(-360deg); }
+  51%  { transform: translate(var(--d), calc(var(--amp) * -1.2)) scaleX(-1) rotate(0deg); }
+  62%  { transform: translate(calc(var(--d) * .72), calc(var(--amp) * -.3)) scaleX(-1) rotate(12deg); }
+  74%  { transform: translate(calc(var(--d) * .44), calc(var(--amp) * -1.5)) scaleX(-1) rotate(-14deg); }
+  86%  { transform: translate(calc(var(--d) * .16), calc(var(--amp) * -.6)) scaleX(-1) rotate(10deg); }
+  95%  { transform: translate(1px, -3px) scaleX(-1) rotate(18deg); }
+  98%  { transform: translate(0, 0) scaleX(-1) rotate(0deg); }
+  100% { transform: translate(0, 0) scaleX(1) rotate(0deg); }
+}
+/* snoopy: spins to face right, leans into the run, skids at the far edge, comes back, sits */
+@keyframes chase {
+  0%   { transform: translate(0, 0) scaleX(-1); }
+  4%   { transform: translate(calc(var(--d) * .01), 0) scaleX(-1); }
+  42%  { transform: translate(calc(var(--d) * .96), 0) scaleX(-1); }
+  46%  { transform: translate(var(--d), 0) scaleX(-1); }
+  52%  { transform: translate(var(--d), 0) scaleX(1); }
+  56%  { transform: translate(calc(var(--d) * .96), 0) scaleX(1); }
+  92%  { transform: translate(calc(var(--d) * .03), 0) scaleX(1); }
+  96%  { transform: translate(0, 0) scaleX(1); }
+  100% { transform: translate(0, 0) scaleX(1); }
+}
+@keyframes ear    { from { transform: translate(0, 0) rotate(0deg); } to { transform: translate(1px, -2px) rotate(-14deg); } }
+@keyframes wag    { from { transform: rotate(-18deg); } to { transform: rotate(16deg); } }
+@keyframes paddle { from { transform: translateX(-1.5px); } to { transform: translateX(1.5px); } }
+@keyframes flap   { from { transform: translateY(0) scaleY(1); } to { transform: translateY(-2.5px) scaleY(.88); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .is-chasing [class^="snoopy"], .is-chasing [class^="woodstock"] { animation: none !important; }
+}
+
+@media (max-width: 600px) {
+  .beagle-wrap { float: none; margin: -.6rem 0 .2rem -1.6rem; }
+}

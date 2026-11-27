@@ -18,6 +18,47 @@
     });
   }
 
+  // --- snoopy chases woodstock across the page ---
+  var dog = document.querySelector('[data-snoopy]');
+  var dogSvg = dog && dog.querySelector('svg');
+  if (dog && dogSvg) {
+    dog.setAttribute('role', 'button');
+    dog.setAttribute('tabindex', '0');
+    dog.setAttribute('aria-label', 'Snoopy chases Woodstock');
+
+    var chaseTimer = null;
+    function stopChase() {
+      clearTimeout(chaseTimer);
+      dog.classList.remove('is-chasing');
+    }
+    function chase() {
+      if (dog.classList.contains('is-chasing')) return;
+      var rect = dogSvg.getBoundingClientRect();
+      var vw = window.innerWidth || document.documentElement.clientWidth || 1200;
+      var w = rect.width || 138;
+      var unitsPerPx = dogSvg.viewBox.baseVal.width / w;
+      // distance, in SVG units, from the sprite to just past the right edge of the window
+      var d = (vw - rect.left + w) * unitsPerPx;
+      if (!isFinite(d) || d <= 0) d = 400;
+      // every run is a little different
+      var dur = 4.2 + Math.random() * 1.6;          // 4.2s to 5.8s
+      var amp = 9 + Math.random() * 10;              // flight height in svg units
+      dog.style.setProperty('--d', d + 'px');
+      dog.style.setProperty('--amp', amp + 'px');
+      dog.style.setProperty('--dur', dur + 's');
+      dog.classList.add('is-chasing');
+      // safety net in case animationend never fires (reduced motion, hidden tab)
+      chaseTimer = setTimeout(stopChase, dur * 1000 + 800);
+    }
+    dog.addEventListener('animationend', function (e) {
+      if (e.animationName === 'chase') stopChase();
+    });
+    dog.addEventListener('click', chase);
+    dog.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chase(); }
+    });
+  }
+
   // --- pet the cats ---
   var cats = document.querySelectorAll('[data-cat]');
   Array.prototype.forEach.call(cats, function (wrap) {
